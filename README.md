@@ -47,3 +47,20 @@ taskcanvas/
 - `DELETE /tasks/{id}`     — delete
 
 The pending PR adds **labels** (many-to-many) and a label-filtered list endpoint.
+
+---
+
+## Automated PR Review with SAGE
+
+This repo uses [SAGE — Semantic Agentic Git Examiner](https://github.com/pratik268/SAGE)
+for AI-powered code review on every pull request.
+
+When a PR is opened or updated, SAGE fires a panel of specialist agents:
+- **Product Owner** — checks acceptance criteria coverage
+- **Architecture** — validates against past decisions and conventions
+- **Test Coverage** — maps changed symbols to test files
+- **Security** — OWASP / injection scan
+
+The review is posted as a PR comment. To enable it in your fork:
+1. Add `ANTHROPIC_API_KEY` to repository secrets.
+2. The `GITHUB_TOKEN` is provided automatically by Actions.
