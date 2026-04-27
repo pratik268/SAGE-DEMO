@@ -35,3 +35,46 @@ def test_delete_unknown_returns_standard_error_shape(client):
     body = r.json()
     assert body["code"] == "task.not_found"
     assert "request_id" in body
+
+
+def test_attach_label_creates_and_returns_list(client):
+    r = client.post("/tasks", json={"title": "fix login"})
+    tid = r.json()["id"]
+    r = client.post(f"/tasks/{tid}/labels", json={"name": "bug"})
+    assert r.status_code == 200
+    assert r.json() == ["bug"]
+
+
+def test_attach_label_is_idempotent(client):
+    r = client.post("/tasks", json={"title": "fix nav"})
+    tid = r.json()["id"]
+    client.post(f"/tasks/{tid}/labels", json={"name": "bug"})
+    r = client.post(f"/tasks/{tid}/labels", json={"name": "bug"})
+    assert r.status_code == 200
+    assert r.json() == ["bug"]
+
+
+def test_attach_label_unknown_task_returns_404(client):
+    r = client.post("/tasks/9999/labels", json={"name": "bug"})
+    assert r.status_code == 404
+    assert r.json()["code"] == "task.not_found"
+
+
+def test_detach_unattached_label_returns_404(client):
+    r = client.post("/tasks", json={"title": "doc tweak"})
+    tid = r.json()["id"]
+    r = client.delete(f"/tasks/{tid}/labels/chore")
+    assert r.status_code == 404
+    assert r.json()["code"] == "label.not_attached"
+
+
+def test_filter_tasks_by_multiple_labels(client):
+    a = client.post("/tasks", json={"title": "a"}).json()["id"]
+    b = client.post("/tasks", json={"title": "b"}).json()["id"]
+    client.post(f"/tasks/{a}/labels", json={"name": "bug"})
+    client.post(f"/tasks/{a}/labels", json={"name": "priority/high"})
+    client.post(f"/tasks/{b}/labels", json={"name": "bug"})
+    r = client.get("/tasks", params=[("label", "bug"), ("label", "priority/high")])
+    assert r.status_code == 200
+    ids = [row["id"] for row in r.json()]
+    assert a in ids and b not in ids

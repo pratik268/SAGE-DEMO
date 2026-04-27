@@ -40,6 +40,18 @@ CREATE TABLE IF NOT EXISTS tasks (
     status      TEXT    NOT NULL DEFAULT 'todo',
     created_at  TEXT    NOT NULL DEFAULT (datetime('now'))
 );
+CREATE TABLE IF NOT EXISTS labels (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    name        TEXT    NOT NULL UNIQUE
+);
+CREATE TABLE IF NOT EXISTS task_labels (
+    task_id     INTEGER NOT NULL,
+    label_id    INTEGER NOT NULL,
+    PRIMARY KEY (task_id, label_id),
+    FOREIGN KEY (task_id)  REFERENCES tasks(id)  ON DELETE CASCADE,
+    FOREIGN KEY (label_id) REFERENCES labels(id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS idx_task_labels_label ON task_labels(label_id);
 """
 
 

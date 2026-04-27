@@ -21,3 +21,12 @@ class Task(BaseModel):
     title: str
     status: Status
     created_at: str
+
+
+class LabelIn(BaseModel):
+    name: str = Field(min_length=1, max_length=64, pattern=r"^[a-z][a-z0-9/_-]*$")
+
+
+class Label(BaseModel):
+    id: int
+    name: str
