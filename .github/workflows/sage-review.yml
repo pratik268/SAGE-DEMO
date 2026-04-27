@@ -1,0 +1,39 @@
+name: SAGE — PR Code Review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  pull-requests: write
+  contents: read
+
+jobs:
+  sage-review:
+    name: Multi-agent PR review
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install SAGE
+        run: pip install git+https://github.com/pratik268/SAGE.git
+
+      - name: Init vault (seeded)
+        run: sage vault-init --path /tmp/sage-vault
+
+      - name: Run SAGE review + post comment
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GITHUB_TOKEN:      ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          sage review \
+            --pr    "${{ github.event.pull_request.html_url }}" \
+            --vault /tmp/sage-vault \
+            --post
